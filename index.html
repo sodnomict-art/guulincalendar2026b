@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Гуулин Календарь 2026</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React & ReactDOM -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  
+  <!-- Babel for JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- HTML2Canvas for Image Download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;0,800;0,900;1,400&family=Roboto:wght@100;300;400;500;700;900&display=swap');
+    
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #f3f4f6; /* bg-gray-100 */
+    }
+    
+    .font-serif { font-family: 'Playfair Display', serif; }
+    .font-sans { font-family: 'Roboto', sans-serif; }
+    .font-inter { font-family: 'Inter', sans-serif; }
+    
+    @media print {
+      @page { size: 11cm 17cm; margin: 0; }
+      body { background-color: white; margin: 0; padding: 0; }
+      .no-print { display: none !important; }
+      .print-page { width: 11cm !important; height: 17cm !important; page-break-after: always; margin: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+    }
+    
+    .cursor-grab { cursor: grab; }
+    .cursor-grabbing { cursor: grabbing; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+    .touch-none { touch-action: none; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useRef, useEffect, useCallback } = React;
+
+    // --- Inline SVG Icons ---
+    const Upload = ({ size = 24, className = "" }) => (<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>);
+    const Printer = ({ size = 24, className = "" }) => (<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>);
+    const ImageIcon = ({ size = 24, className = "", strokeWidth = 2 }) => (<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className}><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>);
+    const Scissors = ({ size = 24, className = "", strokeWidth = 2, fill = "none" }) => (<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>);
+    const Sun = ({ size = 24, className = "", strokeWidth = 2, fill = "none" }) => (<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>);
+    const Sparkles = ({ size = 24, className = "", strokeWidth = 2, fill = "none" }) => (<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>);
+    const Download = ({ size = 24, className = "" }) => (<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>);
+    const Loader2 = ({ size = 24, className = "" }) => (<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>);
+    const Move = ({ size = 24, className = "" }) => (<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="19 9 22 12 19 15"/><polyline points="9 19 12 22 15 19"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>);
+    const GoldenFeather = ({ className = "", style = {} }) => (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className={`text-[#d4af37] ${className}`} style={style}><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg>);
+
+    // --- Main App Component ---
+    function App() {
+      const [images, setImages] = useState({});
+      const [positions, setPositions] = useState({});
+      const [isDownloading, setIsDownloading] = useState(false);
+
+      const handleImageUpload = (index, event) => {
+        const file = event.target.files[0];
+        if (file) {
+          const url = URL.createObjectURL(file);
+          setImages(prev => ({ ...prev, [index]: url }));
+          setPositions(prev => ({ ...prev, [index]: 50 }));
+        }
+      };
+
+      const handlePositionChange = useCallback((index, newPos) => {
+        setPositions(prev => ({ 
+          ...prev, 
+          [index]: Math.max(0, Math.min(100, newPos)) 
+        }));
+      }, []);
+
+      const handlePrint = () => {
+        window.print();
+      };
+
+      const monthNames = [
+        "Нэгдүгээр сар", "Хоёрдугаар сар", "Гуравдугаар сар", 
+        "Дөрөвдүгээр сар", "Тавдугаар сар", "Зургаадугаар сар", 
+        "Долдугаар сар", "Наймдугаар сар", "Есдүгээр сар", 
+        "Аравдугаар сар", "Арван нэгдүгээр сар", "Арван хоёрдугаар сар"
+      ];
+
+      const monthDescriptions = [
+        { title: "1. Гуулингийн тал", desc: "Гуулингийн тал нь Гуулин тосгоноос зүүн тийш 25 км орчим тал байдаг. Гуулингийн талд уртууз, харгана, шаваг, хялгана зэрэг ургамал ургадаг." },
+        { title: "2. Буган чулуун хөшөө", desc: "Бага ямаат хэмээх газрын хадтай намхавтар уулын зүүн энгэрт сэргээж босгосон нэгэн буган чулуун хөшөө бий. Хөшөөний өргөн 38 см, зузаан 17см, өндөр 116 см, улаан хүрэн өнгийн боржин чулуун хадыг зассан дүрслэл сайтай буган чулуу байна. Түүний гадуур 3.2х2.5 м дөрвөлжин хашлагатай бөгөөд ар талд 2.7 метрийн зайд 1.7 м голчтой тахилын байгууламж харагдана." },
+        { title: "3. Авдрантын булаг", desc: "Авдрантын булаг нь Гуулин тосгоноос зүүн хойд зүгт 4.5 км зайд оршдог. Энэхүү булаг нь жилийн 4 улиралд оргилж байдаг ихэвчлэн ходоодны өвчинд хэрэглэдэг." },
+        { title: "4. УЦС-ын хүрхрээ", desc: "Усан цахилгаан станцын хүрхрээ нь Гуулин тосгоноос хойд зүгт 4 км зайд оршдог. 1997 онд Усан цахилгаан станц байгуулагдаж хаягдал усаа хүрхрээгээр дамжуулан Завхан гол руу цутгадаг." },
+        { title: "5. Цонж хайрхан", desc: "Цонж хайрхан нь Гуулин тосгоноос баруун хойд зүгт 17 км зайд оршдог. Уулын орой дээр байрлах өндөр нь 190 см, өргөн нь 4.5 м хэмжээтэй байгууламж байдаг." },
+        { title: "6. Их ямаатын агуу", desc: "Их ямаатын агуу нь Гуулин тосгоноос зүүн хойд зүгт 21 км зайд оршдог. Энэхүү агуу нь 4 ханатай гэрийн дайтай, эрт дээр үед Өөлд хүн амьдардаг байсан түүхтэй." },
+        { title: "7. Цагаан овоо", desc: "Цагаан овоо нь Гуулин тосгоноос зүүн тийш 13 км зайд оршино. 115 насалсан Амбуу өвгөний үр хүүхдүүд нь 100 насны ойд зориулан энэхүү овоог босгосон түүхтэй." },
+        { title: "8. Бага ямаатын хадны зураг", desc: "Бага ямаат уулын зүүн урд талын жижиг толгойн баруун урагш харсан хадтай оройд 11 янгир дүрсэлсэн хадны зураг бий. Энэ толгойд хүрэл зэвсгийн үед холбогдох хадны зурагтай газар 4 байна." },
+        { title: "9. Бага ямаатын хиргисүүр", desc: "Хүрэл зэвсгийн үедтэй холбогдох дөрвөлжин хүрээтэй хиргисүүр. Хиргисүүрийн гаднах хүрээ 7.1х11 м хэмжээтэй, голын чулуун дараас 8.8 м голчтой, урд талдаа 4 ширхэг 3.7 метр голч тахилын байгууламжтай байна. Энэ хиргисүүрийн хойд талд бас нэг хиргисүүр бий." },
+        { title: "10. Бага ямаатын булш", desc: "Дөрвөн буландаа босоо чулуутай 5.2х6.8 м харьцаатай дөрвөлжин хэлбэрийн хүрлийн үеийн булш. Булангийн босоо чулууны өндөр 115 см, өргөн 58 см, зузаан 33см байна. Энэ булшны хоёр талд нэг нэг булш, ойрхон байх өвөлжөөний зүүн талд 8, баруун талд нь 9 булш харагдана." },
+        { title: "11. Их ямаатын хиргисүүр", desc: "Их ямаат уулын урагш харсан бэлд хүрлийн үеийн дугуй хэлбэрийн булш хиргисүүр 13 бий. Тэдгээрээс нэгийг сонгон хэмжилт хийсэн болно. Дугуй хүрээтэй дөрвөн талдаа босоо чулуутай хүрлийн үеийн булш бий. Хүрээний диаметр 19.2 м, босоо чулууны өндөр 176 см, өргөн 42 см, зузаан 40 см байна." },
+        { title: "12. Завьжийн хөшөө чулуу", desc: "2.8х2.4 м харьцаатай тахилын байгууламжин дотроо унасан хөшөө чулуу бий. Хөшөөний өндөр 193 см, өргөн 24 см, зузаан 36см байна. Энэ хөшөө чулуу он цагийн хувьд хүрэл зэвсгийн үед холбогдоно." }
+      ];
+
+      const weekDays = ['Да', 'Мя', 'Лх', 'Пү', 'Ба', 'Бя', 'Ня'];
+
+      const getCalendarDays = (year, monthIndex) => {
+        let firstDay = new Date(year, monthIndex, 1).getDay() - 1;
+        if (firstDay === -1) firstDay = 6;
+        const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+        const blanks = Array.from({ length: firstDay }, (_, i) => null);
+        const days = Array.from({ length: daysInMonth }, (_, i) => i + 1);
+        return [...blanks, ...days];
+      };
+
+      const holidays2026 = {
+        '0-1': 'Шинэ жил', '1-17': 'Цагаан сар', '1-18': 'Цагаан сар', '1-19': 'Цагаан сар',
+        '2-8': 'Эмэгтэйчүүдийн өдөр', '5-1': 'Хүүхдийн баяр', '6-11': 'Наадам', '6-12': 'Наадам',
+        '6-13': 'Наадам', '6-14': 'Наадам', '6-15': 'Наадам', '10-26': 'Улс тунхагласны баяр',
+        '11-29': 'Эрх чөлөөний өдөр'
+      };
+
+      const getAstro = (month, day) => {
+        if (!day) return {};
+        const seed = month * 31 + day;
+        return { dashnyam: seed % 14 === 3, baljinnyam: seed % 17 === 5, haircut: seed % 9 === 2 };
+      };
+
+      const handleDownloadAll = async () => {
+        setIsDownloading(true);
+        try {
+          const pages = document.querySelectorAll('.print-page');
+          
+          // ЗАЛРУУЛГА: Скролл хийсэн үед зураг тасрах/зөрөх алдааг засах
+          const originalScrollY = window.scrollY;
+          window.scrollTo(0, 0);
+
+          for (let i = 0; i < pages.length; i++) {
+            const canvas = await window.html2canvas(pages[i], { 
+              scale: 3, 
+              useCORS: true,
+              allowTaint: true,
+              backgroundColor: '#ffffff', // Цагаан дэвсгэр өнгийг хүчээр оноох
+              scrollY: 0,
+              scrollX: 0
+            });
+            const link = document.createElement('a');
+            link.download = i === 0 ? 'Guulin_Cover.jpg' : `Guulin_Month_${i}.jpg`;
+            // Чанарыг 0.98 болгон сайжруулсан
+            link.href = canvas.toDataURL('image/jpeg', 0.98);
+            link.click();
+            await new Promise(r => setTimeout(r, 500));
+          }
+          
+          // Буцааж хуучин байрлалд скролл хийх
+          window.scrollTo(0, originalScrollY);
+          setIsDownloading(false);
+        } catch (e) {
+          console.error("Зураг татах үед алдаа гарлаа:", e);
+          setIsDownloading(false);
+          alert('Зураг татахад алдаа гарлаа. Дахин оролдоно уу.');
+        }
+      };
+
+      return (
+        <div className="min-h-screen bg-gray-100 font-sans pb-20">
+          <div className="no-print sticky top-0 z-50 bg-white/95 backdrop-blur shadow-sm px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+              <h1 className="text-xl font-black text-[#1e3a8a] tracking-tight text-center md:text-left">ГУУЛИН ТОСГОН 2026</h1>
+              <p className="text-[10px] text-gray-500 font-bold uppercase tracking-widest mt-0.5 text-center md:text-left">Гэрэл зургийн календарь</p>
+            </div>
+            <div className="flex gap-2">
+              <button onClick={handleDownloadAll} disabled={isDownloading} className="bg-[#1e3a8a] text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-bold disabled:opacity-50 hover:bg-[#152b69] transition-colors">
+                {isDownloading ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />} JPG татах
+              </button>
+              <button onClick={handlePrint} className="bg-[#d4af37] text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-bold hover:bg-[#b5952f] transition-colors">
+                <Printer size={16} /> Хэвлэх
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-col items-center gap-12 mt-8">
+            {/* Cover Page */}
+            <PageContainer>
+              <div className="absolute inset-0 bg-gradient-to-br from-[#ffffff] via-[#fdfbf7] to-[#f4f0e6] z-0"></div>
+
+              <div className="absolute top-[24px] left-[22px] z-20 border-l border-[#d4af37] pl-2.5">
+                <p className="text-[#1e3a8a] font-serif text-[6px] font-bold uppercase tracking-[0.1em] leading-relaxed">
+                  Гуулин тосгоны<br/>Соёлын төв
+                </p>
+              </div>
+              <div className="absolute top-[24px] right-[22px] z-20 border-r border-[#d4af37] pr-2.5 text-right">
+                <p className="text-[#1e3a8a] font-serif text-[6px] font-bold uppercase tracking-[0.1em] leading-relaxed">
+                  XVII жарны<br/>Гал морин жил
+                </p>
+              </div>
+
+              <div className="absolute z-30 flex items-center justify-center p-[2.5px] w-[80px] h-[80px] rounded-full bg-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.15)] border-2 border-[#d4af37]" style={{ top: 'calc(1.5cm - 40px)', left: '50%', transform: 'translateX(-50%)' }}>
+                <div className="w-full h-full rounded-full overflow-hidden flex items-center justify-center bg-[#fdfbf7]">
+                  <LogoUploader image={images['logo']} onUpload={(e) => handleImageUpload('logo', e)} />
+                </div>
+              </div>
+
+              <div className="absolute z-10 overflow-hidden shadow-2xl border border-[#d4af37]/40 rounded-[2px]" style={{ top: '1.5cm', left: '1cm', right: '1cm', height: '9cm' }}>
+                <ImageUploader 
+                  index={0} 
+                  image={images[0]} 
+                  position={positions[0] || 50}
+                  onUpload={handleImageUpload} 
+                  onPositionChange={handlePositionChange}
+                  placeholderText="Нүүр зураг (Квадрат)" 
+                />
+              </div>
+
+              <div className="absolute z-20 flex flex-col items-center justify-center w-full" style={{ top: '10.5cm', bottom: '0' }}>
+                <GoldenFeather className="absolute top-[20px] left-[-15px] w-[100px] h-[100px] opacity-[0.2] pointer-events-none" style={{ transform: 'rotate(50deg)' }} />
+                <GoldenFeather className="absolute bottom-[10px] right-[-20px] w-[120px] h-[120px] opacity-[0.15] pointer-events-none" style={{ transform: 'scaleX(-1) rotate(30deg)' }} />
+                
+                <div className="flex flex-col items-center justify-between w-full relative z-10 px-8 h-full pt-3 pb-6">
+                  <div className="flex flex-col items-center w-full">
+                    <h1 className="font-serif uppercase flex flex-col items-center text-center leading-none">
+                      <span className="text-[#1e3a8a] font-black text-[34px] tracking-[0.25em] ml-2.5 drop-shadow-md">ГУУЛИН</span>
+                      <span className="text-[#d4af37] font-semibold text-[18px] tracking-[0.4em] mt-1.5 ml-2">ТОСГОНЫ</span>
+                    </h1>
+                    
+                    <div className="flex items-center gap-3 w-full justify-center mt-3 mb-2 opacity-90">
+                      <div className="h-[0.8px] w-10 bg-[#d4af37]"></div>
+                      <GoldenFeather className="w-5 h-5" style={{ transform: 'scaleX(-1) rotate(25deg)' }} />
+                      <div className="w-1.5 h-1.5 rotate-45 bg-[#1e3a8a]"></div>
+                      <GoldenFeather className="w-5 h-5" style={{ transform: 'rotate(25deg)' }} />
+                      <div className="h-[0.8px] w-10 bg-[#d4af37]"></div>
+                    </div>
+
+                    <p className="text-[#1e3a8a] font-sans text-[11px] uppercase tracking-[0.25em] font-black text-center bg-white/95 px-5 py-2 rounded-full border border-[#d4af37]/50 shadow-sm mt-1">
+                      Байгалийн үзэсгэлэнт газрууд
+                    </p>
+                  </div>
+
+                  <div className="w-full flex items-center justify-between border-t border-[#d4af37]/40 pt-3 mt-auto">
+                    <span className="text-[#1e3a8a]/90 font-sans text-[8px] uppercase tracking-[0.2em] font-black flex-1 text-left">
+                      Өврийн дэвтэр
+                    </span>
+                    <div className="flex items-center justify-center gap-1.5 mx-1.5">
+                      <div className="w-1 h-1 rotate-45 border border-[#d4af37]"></div>
+                      <span className="text-[#d4af37] font-serif font-black text-[22px] tracking-widest leading-none">2026</span>
+                      <div className="w-1 h-1 rotate-45 border border-[#d4af37]"></div>
+                    </div>
+                    <span className="text-[#1e3a8a]/90 font-sans text-[8px] uppercase tracking-[0.2em] font-black flex-1 text-right">
+                      Календарь
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </PageContainer>
+
+            {/* Monthly Pages */}
+            {Array.from({ length: 12 }).map((_, i) => {
+              const monthIndex = i;
+              const days = getCalendarDays(2026, monthIndex);
+              const imgIdx = i + 1;
+              return (
+                <PageContainer key={`month-${i}`}>
+                  <div className="relative w-full flex-1 pt-3.5 px-3.5 pb-2 bg-white flex flex-col z-20">
+                    <div className="relative w-full h-full overflow-hidden shadow-[0_8px_20px_-6px_rgba(0,0,0,0.12)] border-[0.5px] border-[#d4af37]/60 rounded-[2px] bg-slate-50">
+                      <ImageUploader 
+                        index={imgIdx} 
+                        image={images[imgIdx]} 
+                        position={positions[imgIdx] || 50}
+                        onUpload={handleImageUpload} 
+                        onPositionChange={handlePositionChange}
+                        placeholderText={`${imgIdx}-р сарын зураг`} 
+                      />
+                      {/* ЗАЛРУУЛГА: html2canvas нь mix-blend-overlay дэмждэггүй тул хэвийн харагдах байдлаар өөрчлөв */}
+                      <div className="absolute inset-[3px] border-[0.5px] border-white/40 pointer-events-none z-10 shadow-[inset_0_0_12px_rgba(0,0,0,0.04)] rounded-[1px]"></div>
+                      <div className="absolute inset-0 border border-black/5 pointer-events-none z-10 rounded-[2px]"></div>
+                    </div>
+                  </div>
+
+                  <div className="w-full z-20 relative bg-white shrink-0">
+                    <div className="px-3.5 pt-1.5 pb-1">
+                      <div className="flex items-center gap-2 w-full">
+                        <div className="bg-gradient-to-r from-[#d4af37]/15 to-transparent px-3 py-1 rounded-[2px] flex items-center gap-1.5 relative overflow-hidden">
+                          <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-[#d4af37]"></div>
+                          <Sparkles size={11} className="text-[#d4af37]" />
+                          <h3 className="text-[#1e3a8a] font-serif text-[12px] font-black uppercase tracking-[0.12em] whitespace-nowrap">{monthDescriptions[monthIndex].title}</h3>
+                        </div>
+                        <div className="flex-1 h-[0.5px] bg-gradient-to-r from-[#d4af37]/60 to-transparent"></div>
+                      </div>
+                      <p className="text-black/85 font-inter font-medium leading-[1.35] tracking-tight pl-2.5 border-l border-[#d4af37]/50 text-justify mt-1.5" style={{ fontSize: '12px' }}>
+                        {monthDescriptions[monthIndex].desc}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="bg-white flex flex-col justify-end shrink-0">
+                    <div className="relative h-5 w-full flex items-center justify-center z-30 mb-1.5">
+                      <div className="absolute inset-0 flex items-center px-4">
+                        <div className="h-[1px] flex-1 bg-gradient-to-r from-[#d4af37]/30 via-[#d4af37] to-[#d4af37]/30"></div>
+                      </div>
+                      <div className="relative flex items-center gap-2 px-3 bg-white">
+                         <div className="flex gap-1">
+                            <div className="w-1 h-1 rotate-45 border border-[#d4af37]"></div>
+                            <div className="w-1 h-1 rotate-45 bg-[#1e3a8a]"></div>
+                            <div className="w-1 h-1 rotate-45 border border-[#d4af37]"></div>
+                         </div>
+                      </div>
+                      <div className="absolute right-4 bg-white pl-2">
+                        <div className="bg-gradient-to-l from-[#d4af37]/15 to-transparent px-3 py-0.5 rounded-tr-lg rounded-bl-lg flex items-center relative overflow-hidden">
+                          <div className="absolute right-0 top-0 bottom-0 w-[2.5px] bg-[#d4af37]"></div>
+                          <h2 className="text-[#1e3a8a] font-serif text-[9px] font-black uppercase tracking-widest">{monthNames[monthIndex]}</h2>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col" style={{ padding: '0px 20px 8px 20px' }}>
+                      <div className="mb-2">
+                        <div className="grid grid-cols-7 gap-1 mb-1">
+                          {weekDays.map(day => (
+                            <div key={day} className={`text-center text-[9px] font-black uppercase tracking-widest pb-1 border-b-2 ${day === 'Бя' || day === 'Ня' ? 'text-red-500 border-red-100' : 'text-[#1e3a8a] border-blue-50'}`}>{day}</div>
+                          ))}
+                        </div>
+                        <div className="grid grid-cols-7 gap-1">
+                          {days.map((day, idx) => {
+                            const isWeekend = idx % 7 === 5 || idx % 7 === 6;
+                            const holiday = day ? holidays2026[`${monthIndex}-${day}`] : null;
+                            const astro = getAstro(monthIndex, day);
+                            return (
+                              <div key={idx} className={`relative flex flex-col items-center justify-center rounded-md h-[27px] ${day ? (holiday ? 'bg-gradient-to-b from-red-50 to-red-100 border border-red-300/80 shadow-[inset_0_2px_2px_rgba(255,255,255,0.9),inset_0_-2px_2px_rgba(220,38,38,0.1),0_2px_5px_rgba(220,38,38,0.25)]' : 'bg-gradient-to-b from-white to-slate-100 border border-slate-300/80 shadow-[inset_0_2px_2px_rgba(255,255,255,1),inset_0_-2px_2px_rgba(0,0,0,0.05),0_2px_5px_rgba(0,0,0,0.15)]') : ''}`}>
+                                {day && (
+                                  <>
+                                    <span className={`text-[11.5px] font-black ${holiday || isWeekend ? 'text-red-600' : 'text-slate-800'}`}>{day}</span>
+                                    <div className="flex gap-[3px] mt-[1px] items-center">
+                                      {holiday && <div className="w-1.5 h-1.5 rounded-full bg-gradient-to-tr from-red-600 to-red-400 shadow-[0_0_2px_rgba(220,38,38,0.6)]" />}
+                                      {astro.dashnyam && <Sun size={8.5} strokeWidth={2.5} fill="currentColor" className="text-amber-500" />}
+                                      {astro.baljinnyam && <Sparkles size={8.5} strokeWidth={2.5} fill="currentColor" className="text-amber-500" />}
+                                      {astro.haircut && <Scissors size={8.5} strokeWidth={2.5} className="text-blue-800" />}
+                                    </div>
+                                  </>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="pt-1.5 border-t border-gray-200 bg-slate-50/80 rounded-b-md">
+                         <div className="flex flex-nowrap justify-center gap-x-1.5 pb-2 px-1 w-full">
+                            <div className="flex items-center gap-1 bg-white px-1.5 py-1 rounded shadow-sm border border-amber-200/60 whitespace-nowrap">
+                              <Sun size={10} strokeWidth={2.5} fill="currentColor" className="text-amber-500" />
+                              <span className="text-[7px] font-black text-amber-700 uppercase tracking-wide">Дашням</span>
+                            </div>
+                            <div className="flex items-center gap-1 bg-white px-1.5 py-1 rounded shadow-sm border border-amber-200/60 whitespace-nowrap">
+                              <Sparkles size={10} strokeWidth={2.5} fill="currentColor" className="text-amber-500" />
+                              <span className="text-[7px] font-black text-amber-700 uppercase tracking-wide">Балжинням</span>
+                            </div>
+                            <div className="flex items-center gap-1 bg-white px-1.5 py-1 rounded shadow-sm border border-blue-200/60 whitespace-nowrap">
+                              <Scissors size={10} strokeWidth={2.5} className="text-blue-800" />
+                              <span className="text-[7px] font-black text-blue-900 uppercase tracking-wide">Үс засуулах</span>
+                            </div>
+                            <div className="flex items-center gap-1 bg-white px-1.5 py-1 rounded shadow-sm border border-red-200/60 whitespace-nowrap">
+                              <div className="w-1.5 h-1.5 rounded-full bg-gradient-to-tr from-red-600 to-red-400 shadow-[0_0_3px_rgba(220,38,38,0.5)]" />
+                              <span className="text-[7px] font-black text-red-600 uppercase tracking-wide">Амралт</span>
+                            </div>
+                         </div>
+                      </div>
+                    </div>
+                  </div>
+                </PageContainer>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    function PageContainer({ children }) {
+      return (
+        <div className="print-page relative bg-white shadow-2xl overflow-hidden flex flex-col shrink-0" style={{ width: '11cm', height: '17cm' }}>
+          {/* Дээд талын 1см гүн хөх хүрээ (үдэх зориулалттай) */}
+          <div className="absolute top-0 left-0 right-0 h-[1cm] bg-gradient-to-r from-[#112255] via-[#1e3a8a] to-[#112255] z-[60] shadow-sm border-b-2 border-[#0a1536]/50"></div>
+          
+          <div className="absolute top-[1cm] bottom-0 left-0 right-0 pointer-events-none z-50 border-[10px] border-[#1e3a8a]"></div>
+          <div className="absolute top-[calc(1cm+10px)] bottom-[10px] left-[10px] right-[10px] pointer-events-none z-50 border border-[#d4af37]"></div>
+          
+          <div className="absolute top-[1cm] bottom-0 left-0 right-0 z-10 flex flex-col">
+            {children}
+          </div>
+        </div>
+      );
+    }
+
+    function ImageUploader({ index, image, position, onUpload, onPositionChange, placeholderText }) {
+      const fileInputRef = useRef(null);
+      const containerRef = useRef(null);
+      const isDragging = useRef(false);
+      const startY = useRef(0);
+      const startPos = useRef(position);
+
+      const handleStart = (e) => {
+        if (!image) return;
+        isDragging.current = true;
+        startY.current = e.clientY || (e.touches && e.touches[0].clientY);
+        startPos.current = position;
+        document.body.classList.add('cursor-grabbing');
+      };
+
+      useEffect(() => {
+        const handleMove = (e) => {
+          if (!isDragging.current || !containerRef.current) return;
+          const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+          const deltaY = clientY - startY.current;
+          const containerHeight = containerRef.current.offsetHeight || 350;
+          const movePercent = (deltaY / containerHeight) * 100;
+          const newPos = startPos.current - movePercent;
+          onPositionChange(index, newPos);
+        };
+
+        const handleEnd = () => {
+          if (isDragging.current) {
+            isDragging.current = false;
+            document.body.classList.remove('cursor-grabbing');
+          }
+        };
+
+        window.addEventListener('mousemove', handleMove);
+        window.addEventListener('mouseup', handleEnd);
+        window.addEventListener('touchmove', handleMove, { passive: false });
+        window.addEventListener('touchend', handleEnd);
+
+        return () => {
+          window.removeEventListener('mousemove', handleMove);
+          window.removeEventListener('mouseup', handleEnd);
+          window.removeEventListener('touchmove', handleMove);
+          window.removeEventListener('touchend', handleEnd);
+        };
+      }, [index, onPositionChange]);
+
+      return (
+        <div 
+          ref={containerRef}
+          className={`relative w-full h-full bg-slate-100 overflow-hidden group select-none touch-none ${image ? 'cursor-grab' : 'cursor-pointer'}`} 
+          onMouseDown={handleStart} 
+          onTouchStart={handleStart}
+        >
+          {image ? (
+            <React.Fragment>
+              <div 
+                className="w-full h-full pointer-events-none transition-[background-position] duration-75 ease-out" 
+                style={{ 
+                  backgroundImage: `url(${image})`, 
+                  backgroundSize: 'cover', 
+                  backgroundPosition: `50% ${position}%` 
+                }} 
+              />
+              <div className="no-print absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
+                <div className="bg-white/80 backdrop-blur-md px-3 py-1.5 rounded-full flex items-center gap-2 border border-white/50 shadow-sm">
+                  <Move size={14} className="text-[#1e3a8a]" />
+                  <span className="text-[9px] font-black uppercase tracking-widest text-[#1e3a8a]">Чирэх</span>
+                </div>
+                <button 
+                  onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click(); }} 
+                  className="absolute bottom-2 right-2 bg-white/90 p-2 rounded-full shadow-lg hover:bg-white transition-colors pointer-events-auto"
+                >
+                  <Upload size={16} className="text-[#1e3a8a]" />
+                </button>
+              </div>
+            </React.Fragment>
+          ) : (
+            <div 
+              className="w-full h-full flex flex-col items-center justify-center gap-3 border-2 border-dashed border-gray-300 hover:border-[#d4af37] transition-colors"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <div className="p-4 rounded-full bg-gray-50 text-gray-400 group-hover:text-[#d4af37] group-hover:bg-amber-50 transition-all">
+                <ImageIcon size={32} strokeWidth={1.5} />
+              </div>
+              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{placeholderText}</p>
+            </div>
+          )}
+          <input 
+            type="file" 
+            ref={fileInputRef} 
+            className="hidden" 
+            accept="image/*" 
+            onChange={(e) => onUpload(index, e)} 
+          />
+        </div>
+      );
+    }
+
+    function LogoUploader({ image, onUpload }) {
+      const fileInputRef = useRef(null);
+      return (
+        <div 
+          className="relative w-full h-full cursor-pointer group" 
+          onClick={() => fileInputRef.current?.click()}
+        >
+          {image ? (
+            <img src={image} className="w-full h-full object-cover rounded-full" alt="Logo" />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-[#d4af37] opacity-40 group-hover:opacity-100 transition-opacity">
+              <Upload size={20} />
+            </div>
+          )}
+          <input 
+            type="file" 
+            ref={fileInputRef} 
+            className="hidden" 
+            accept="image/*" 
+            onChange={onUpload} 
+          />
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
